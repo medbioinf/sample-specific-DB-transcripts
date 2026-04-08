@@ -1,15 +1,13 @@
 process merge_databases {
     publishDir "${params.outdir}", mode: 'copy'
     input:
-    path sample_proteins
-    path ref_fasta
+    path predicted_non_canonical
 
     output:
-    path "merged_${sample_proteins.baseName}.fasta"
+    path "merged_${params.mode}_${params.strategy}.fasta"
 
     script:
     """
-    gunzip -c ${ref_fasta} > ${ref_fasta.baseName}.fasta
-    cat ${ref_fasta.baseName}.fasta ${sample_proteins} > merged_${sample_proteins.baseName}.fasta
+    cat ${params.contaminantsFasta} ${predicted_non_canonical} ${params.contaminantsFasta} > merged_${params.mode}_${params.strategy}.fasta
     """
 }

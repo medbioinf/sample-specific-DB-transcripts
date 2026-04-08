@@ -45,5 +45,6 @@ workflow {
     
     translated = transdecoder_process(transcripts)
 
-    filter_by_score(translated.pep, 30, 700)
+    merged_database = merge_databases(translated.pep)
+    // filter_by_score(translated.pep, 30, 700)
 }

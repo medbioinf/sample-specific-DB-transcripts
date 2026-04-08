@@ -8,10 +8,23 @@ def modeParams = [
     strict: '-f 0.5 -c 15'
 ]
 
+def discoveryStrategy = [
+    deNovo: '',
+    referenceGuided: '-G ',
+]
+
 // Validate the mode
 if (!modeParams.containsKey(params.mode)) {
     error "Invalid mode '${params.mode}'. Valid options are: ${modeParams.keySet().join(', ')}"
 }
+
+// Validate the strategy
+if (!discoveryStrategy.containsKey(params.strategy)) {
+    error "Invalid mode '${params.strategy}'. Valid options are: ${discoveryStrategy.keySet().join(', ')}"
+}
+
+
+def isDeNovo = (params.strategy == "deNovo")
 
 // Get the parameters for the selected mode
 def stringtieParams = modeParams[params.mode]
@@ -20,22 +33,31 @@ process stringtie_mixed {
     publishDir "${params.outdir}/novel/stringtie_mixed", mode: 'copy'
     container "quay.io/biocontainers/stringtie:3.0.3--h29c0135_0"
 
-    tag "assembling transcripts with novel discovery"
-
     input:
     val sample_name
     path bam
     path genome
+
+    tag "assembling transcripts " + (isDeNovo ? "de novo" : "reference-guided") + " strategy with mode ${params.mode}"
 
     output:
     path("*.gtf"), emit: gtf
     // path("${meta.sample}_mixed.transcripts.gtf"), emit: gtf
     // path("*.gtf")  // alternative for file name flexibility
 
+    // if (!isDeNovo && !file(genome).exists()) {
+    //     error "Reference genome GTF file '${genome}' not found for reference-guided strategy."
+    // }
+
+    // def stringtieStrategyParams = isDeNovo ? "" : "-G ${genome}"
+
     script:
+
+    println "Genome file location: ${genome}" // Log the genome file location
+
     """
     stringtie ${bam} \
-        -G ${genome} \
+        ${isDeNovo ? "" : "-G ${genome}"} \
         --mix \
         ${stringtieParams} \
         -p ${task.cpus} \
